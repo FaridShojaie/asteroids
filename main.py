@@ -4,6 +4,7 @@ from player import Player
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
 from shot import Shot
+from logger import log_state
 import sys
 
 
@@ -25,18 +26,30 @@ def main():
 
 
     while True:
+
+        log_state()
+
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
 
         updatable.update(dt)
-        for i in asteroids:
-            if i.collision(player) == True:
+
+        screen.fill("black")
+
+        for obj in drawable:
+            obj.draw(screen)
+
+        for asteroid in asteroids:
+            if asteroid.collision(player) == True:
                 print("Game over!")
                 sys.exit()
-        screen.fill("black")
-        for i in drawable:
-            i.draw(screen)
+
+            for shot in shots:
+                if shot.collision(asteroid):
+                    asteroid.split()
+                    shot.kill()
+
         pygame.display.flip()
 
         #Limits the framerate to 60 FPS
